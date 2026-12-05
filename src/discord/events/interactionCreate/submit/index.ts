@@ -15,6 +15,7 @@ import {
   TextInputStyle,
   time,
   userMention,
+  type APIModalInteractionResponseCallbackData,
 } from "discord.js";
 import dayjs from "dayjs";
 import { awardPoints } from "@/discord/core/points.ts";
@@ -299,20 +300,21 @@ export default {
     let modalResponse: ModalSubmitInteraction | undefined = undefined;
 
     if (event === "reject") {
-      await interaction.showModal({
+      const modal: APIModalInteractionResponseCallbackData = {
         title: "Reject Submission",
-        customId: `rejectModal-${submissionId}`,
+        custom_id: `rejectModal-${submissionId}`,
         components: [{
-          type: ComponentType.ActionRow,
-          components: [{
+          type: ComponentType.Label,
+          label: "Please provide a reason for rejection:",
+          component: {
             type: ComponentType.TextInput,
             style: TextInputStyle.Short,
-            customId: "reasonInput",
-            label: "Please provide a reason for rejection:",
+            custom_id: "reasonInput",
             required: true,
-          }],
+          },
         }],
-      });
+      };
+      await interaction.showModal(modal);
 
       try {
         modalResponse = await interaction.awaitModalSubmit({
