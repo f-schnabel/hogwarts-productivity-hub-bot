@@ -45,10 +45,12 @@ async function streak(message: OmitPartialGroupDMChannel<Message>) {
 async function counting(message: Message) {
   if (process.env.COUNTING_CHANNEL_ID !== message.channelId) return;
 
-  const content = message.content.trim();
-  const count = parseInt(content);
+  const match = /^-?\d+/.exec(message.content.trimStart());
+  if (!match) return;
 
-  if (content !== String(count)) return;
+  const [prefix] = match;
+  const count = Number(prefix);
+  if (prefix !== String(count)) return;
 
   const result = await db.transaction(async (tx) => {
     const state = await getCountingState(tx);
