@@ -15,8 +15,8 @@ importers:
         specifier: ^0.16.1
         version: 0.16.1
       '@vvo/tzdb':
-        specifier: ^6.209.0
-        version: 6.209.0
+        specifier: ^6.210.0
+        version: 6.210.0
       common-tags:
         specifier: ^1.8.2
         version: 1.8.2
@@ -1266,8 +1266,8 @@ packages:
     resolution: {integrity: sha512-Xfe6rpCTxSxfbswi/W/Pz7zp1WWSNn4A0eW4mLkQUewCrXXtMj31lCg+iQyTkh/CkusZSq9eDflu7tjEDXUY6g==}
     engines: {node: '>=v14.0.0', npm: '>=7.0.0'}
 
-  '@vvo/tzdb@6.209.0':
-    resolution: {integrity: sha512-48AJt/rrPVdc07MFh2Z4IUx1XZCjAkfO6/WMUC+R+qWAzZLFZJJqj3R8v0blJ2+bIduKGDsuE0IRzzZ7z+/8FQ==}
+  '@vvo/tzdb@6.210.0':
+    resolution: {integrity: sha512-OFeQ8y8BsnQHuSQJ/qYJskIFcyF3VJsFILuMFMvzPnSzGQ/vjxwfIeaKRN3F3oiHFXNUHPE1ybktrqYpQDv7cQ==}
 
   '@zerollup/ts-helpers@1.7.18':
     resolution: {integrity: sha512-S9zN+y+i5yN/evfWquzSO3lubqPXIsPQf6p9OiPMpRxDx/0totPLF39XoRw48Dav5dSvbIE8D2eAPpXXJxvKwg==}
@@ -3521,7 +3521,7 @@ snapshots:
 
   '@vladfrangu/async_event_emitter@2.4.7': {}
 
-  '@vvo/tzdb@6.209.0': {}
+  '@vvo/tzdb@6.210.0': {}
 
   '@zerollup/ts-helpers@1.7.18(typescript@5.9.3)':
     dependencies:

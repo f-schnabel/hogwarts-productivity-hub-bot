@@ -30,7 +30,7 @@
   "dependencies": {
     "@openrouter/sdk": "^1.5.177",
     "@prometheus-io/client": "^0.16.1",
-    "@vvo/tzdb": "^6.209.0",
+    "@vvo/tzdb": "^6.210.0",
     "common-tags": "^1.8.2",
     "csv-parse": "^7.0.3",
     "csv-stringify": "^6.9.0",
