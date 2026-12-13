@@ -26,4 +26,12 @@ describe("hasAnyRole", () => {
   it("does not count a member as prefect when none of their roles are configured", () => {
     expect(hasAnyRole(mockMember(["other-role"]), Role.PREFECT)).toBe(false);
   });
+
+  it.each(["professor-a", "professor-b"])("grants professor permissions to %s", (roleId) => {
+    expect(hasAnyRole(mockMember([roleId]), Role.PROFESSOR)).toBe(true);
+  });
+
+  it("does not grant professor permissions to an unrelated role", () => {
+    expect(hasAnyRole(mockMember(["prefect-a", "other-role"]), Role.PROFESSOR)).toBe(false);
+  });
 });

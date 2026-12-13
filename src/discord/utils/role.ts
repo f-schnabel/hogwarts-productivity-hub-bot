@@ -2,9 +2,12 @@ import type { ChatInputCommandInteraction, GuildMember } from "discord.js";
 import { Role } from "../../common/constants.ts";
 import { errorReply } from "./interaction.ts";
 
+function splitRoleIds(value: string | undefined): string[] {
+  return (value ?? "").split(",").map((roleId) => roleId.trim()).filter(Boolean);
+}
 
-function getPrefectRoleIds(): string[] {
-  return process.env.PREFECT_ROLE_IDS.split(",").map((roleId) => roleId.trim()).filter(Boolean);
+export function getProfessorRoleIds(): string[] {
+  return splitRoleIds(process.env.PROFESSOR_ROLE_ID);
 }
 
 /** Returns true if role check passed, false if error was sent */
@@ -23,7 +26,7 @@ export function requireRole(interaction: ChatInputCommandInteraction<"cached">, 
 export function hasAnyRole(member: GuildMember, roles: number): boolean {
   let memberRoles = 0;
   if (member.id === process.env.OWNER_ID)                                      memberRoles |= Role.OWNER;
-  if (getPrefectRoleIds().some((roleId) => member.roles.cache.has(roleId)))    memberRoles |= Role.PREFECT;
-  if (member.roles.cache.has(process.env.PROFESSOR_ROLE_ID))                   memberRoles |= Role.PROFESSOR;
+  if (splitRoleIds(process.env.PREFECT_ROLE_IDS).some((roleId) => member.roles.cache.has(roleId))) memberRoles |= Role.PREFECT;
+  if (getProfessorRoleIds().some((roleId) => member.roles.cache.has(roleId))) memberRoles |= Role.PROFESSOR;
   return (memberRoles & roles) !== 0;
 }

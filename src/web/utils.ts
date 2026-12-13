@@ -1,6 +1,7 @@
 import type { House } from "@/common/types.ts";
 import { HOUSE_COLORS, MIN_MONTHLY_POINTS_FOR_WEIGHTED } from "@/common/constants.ts";
 import { client } from "@/discord/client.ts";
+import { getProfessorRoleIds } from "@/discord/utils/role.ts";
 import dayjs from "dayjs";
 
 // Analytics-specific color overrides for dark background readability
@@ -37,11 +38,11 @@ export async function fetchMemberInfo(discordIds: string[]): Promise<Map<string,
   if (!guild) return new Map();
   const members = await guild.members.fetch({ user: discordIds });
   const info = new Map<string, MemberInfo>();
-  const professorRoleId = process.env.PROFESSOR_ROLE_ID;
+  const professorRoleIds = getProfessorRoleIds();
   members.forEach((member, id) =>
     info.set(id, {
       displayName: member.displayName,
-      isProfessor: professorRoleId ? member.roles.cache.has(professorRoleId) : false,
+      isProfessor: professorRoleIds.some((roleId) => member.roles.cache.has(roleId)),
     }),
   );
   return info;

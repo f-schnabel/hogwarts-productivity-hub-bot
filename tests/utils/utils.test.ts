@@ -55,7 +55,7 @@ describe("updateMessageStreakInNickname", () => {
   });
 
   it("should not update if member is professor", async () => {
-    mockMember.roles.cache.set(process.env.PROFESSOR_ROLE_ID, {} as any);
+    mockMember.roles.cache.set("professor-b", {} as any);
     await utils.updateMessageStreakInNickname(mockMember, 5);
     expect(mockMember.setNickname).not.toHaveBeenCalled();
   });
@@ -157,7 +157,7 @@ describe("VCEmojiNeedsAdding", () => {
   });
 
   it("returns null if member is professor", async () => {
-    mockMember.roles.cache.set(process.env.PROFESSOR_ROLE_ID, {} as any);
+    mockMember.roles.cache.set("professor-b", {} as any);
     const result = await vcUtils.VCEmojiNeedsAdding(mockMember);
     expect(result).toBeNull();
   });
@@ -196,7 +196,7 @@ describe("VCEmojiNeedsRemoval", () => {
   });
 
   it("returns null if member is professor", async () => {
-    mockMember.roles.cache.set(process.env.PROFESSOR_ROLE_ID, {} as any);
+    mockMember.roles.cache.set("professor-b", {} as any);
     const result = await vcUtils.VCEmojiNeedsRemoval(mockMember);
     expect(result).toBeNull();
   });
