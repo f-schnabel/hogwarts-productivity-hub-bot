@@ -7,7 +7,7 @@ function splitRoleIds(value: string | undefined): string[] {
 }
 
 export function getProfessorRoleIds(): string[] {
-  return splitRoleIds(process.env.PROFESSOR_ROLE_ID);
+  return splitRoleIds(process.env.PROFESSOR_ROLE_IDS);
 }
 
 /** Returns true if role check passed, false if error was sent */

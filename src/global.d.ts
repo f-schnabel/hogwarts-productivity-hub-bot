@@ -17,7 +17,7 @@ export declare global {
       CLIENT_ID: string;
       GUILD_ID: string;
       PREFECT_ROLE_IDS: string;
-      PROFESSOR_ROLE_ID: string;
+      PROFESSOR_ROLE_IDS: string;
       VC_ROLE_ID: string;
       SUBMISSION_CHANNEL_IDS: string;
       GRINGOTTS_CHANNEL_ID: string;

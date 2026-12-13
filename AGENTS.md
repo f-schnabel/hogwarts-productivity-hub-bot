@@ -182,7 +182,7 @@ Required in `.env` (see `.env.example`):
 - `ALERT_CHANNEL_ID` - Channel for operational error and deployment alerts
 - `GRYFFINDOR_ROLE_ID`, `SLYTHERIN_ROLE_ID`, `HUFFLEPUFF_ROLE_ID`, `RAVENCLAW_ROLE_ID` - House roles
 - `PREFECT_ROLE_IDS` - Comma-separated prefect role IDs
-- `PROFESSOR_ROLE_ID` - Comma-separated professor role IDs
+- `PROFESSOR_ROLE_IDS` - Comma-separated professor role IDs
 - `VC_ROLE_ID` - Voice channel role
 - `YEAR_ROLE_IDS` - Comma-separated Year 1-7 role IDs
 - `YEAR_ANNOUNCEMENT_CHANNEL_ID` - Channel for year promotions
