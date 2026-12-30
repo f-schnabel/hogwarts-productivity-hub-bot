@@ -23,20 +23,20 @@ jobs:
           COMMIT_MESSAGE: ${{ github.event.workflow_run.head_commit.message || 'manual deploy' }}
         with:
           envs: COMMIT_MESSAGE
-          host: ${{ secrets.OCI_HOST }}
+          host: ${{ secrets.AMD_HOST }}
           username: ubuntu
-          key: ${{ secrets.OCI_PRIVATE_KEY }}
+          key: ${{ secrets.AMD_PRIVATE_KEY }}
+          # CI already typechecks; the 1 GB host can't. try-restart never starts a bot that was stopped on purpose.
           script: |
             export PATH=/home/ubuntu/n/bin:/home/ubuntu/.bun/bin:$PATH
             export CI=true
             cd hogwarts-productivity-hub-bot && 
             git pull &&
             pnpm install &&
-            pnpm typecheck &&
             pnpm register &&
             npx drizzle-kit migrate &&
-            systemctl --user restart hogwarts-bot.service &&
-            curl -k -X POST http://localhost:3000/api/annotations \
+            systemctl --user try-restart hogwarts-bot.service &&
+            curl -X POST https://grafana.schnabel.dev/api/annotations \
               -H "Content-Type: application/json" \
               -H "Authorization: Bearer ${{ secrets.OCI_GRAFANA_API_KEY }}" \
               -d "$(node -e 'console.log(JSON.stringify({ text: `Deployment "${process.env.COMMIT_MESSAGE}"`, tags: ["deploy", "hogwarts-bot"] }))')"

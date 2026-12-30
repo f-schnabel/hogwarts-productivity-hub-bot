@@ -4,11 +4,15 @@ import { OpenRouter } from "@openrouter/sdk";
 import type { ChatRequest } from "@openrouter/sdk/models";
 import assert from "node:assert";
 
-const apiKey = process.env.OPENROUTER_API_KEY;
-if (!apiKey) {
-  throw new Error("OpenRouter is not configured. Set OPENROUTER_API_KEY to enable AI responses.");
+// Created on first use so the bot starts without the optional key
+let client: OpenRouter | undefined;
+function getClient(): OpenRouter {
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) {
+    throw new Error("OpenRouter is not configured. Set OPENROUTER_API_KEY to enable AI responses.");
+  }
+  return (client ??= new OpenRouter({ apiKey }));
 }
-const client = new OpenRouter({ apiKey });
 const log = createLogger("OpenRouter");
 
 
@@ -39,7 +43,7 @@ async function generateOpenRouterContent(
 } | null> {
   assert(!chatRequest.stream, "Streaming is not supported for OpenRouter content generation.");
 
-  const payload = await client.chat.send({ chatRequest, httpReferer: "https://schnabel.dev", appTitle: "Hogwarts Productivity Hub Bot" });
+  const payload = await getClient().chat.send({ chatRequest, httpReferer: "https://schnabel.dev", appTitle: "Hogwarts Productivity Hub Bot" });
   log.debug("OpenRouter response", { payload });
   assert("choices" in payload, "OpenRouter response is missing choices", { payload });
   const choice = payload.choices[0];
