@@ -129,7 +129,14 @@ async function deleteStaleUsers(staleUserIds: string[], totalDbUsers: number) {
   }
 
   // Cascades to voice_session, submission
-  await db.delete(userTable).where(inArray(userTable.discordId, staleUserIds));
+  try {
+    await db.delete(userTable).where(inArray(userTable.discordId, staleUserIds));
+  } catch (error) {
+    // Past house cup champions are still referenced. Cleanup must not keep the bot from starting.
+    log.error("Stale user deletion failed", { count: staleUserIds.length }, error);
+    await sendAlert(`Stale user deletion failed for ${staleUserIds.length} users, none were deleted.`);
+    return;
+  }
   log.info("Deleted stale users", { count: staleUserIds.length });
 }
 
