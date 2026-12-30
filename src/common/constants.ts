@@ -55,7 +55,6 @@ export const SETTINGS_KEYS = {
 // Max age for a session to be resumed (24 hours)
 export const MAX_SESSION_AGE_MS = 24 * 60 * 60 * 1000;
 
-export const MIN_USERS_FOR_SAFE_DELETION = 100;
 
 // Thresholds in hours, index = year - 1
 export type YEAR = 1 | 2 | 3 | 4 | 5 | 6 | 7;

@@ -1,13 +1,14 @@
 [Unit]
 Description=Hogwarts Productivity Bot
 After=network.target
+ConditionPathExists=__REPO_DIR__/.env
 
 [Service]
 Type=simple
 StandardOutput=journal
 StandardError=journal
 WorkingDirectory=__REPO_DIR__
-ExecStart=__HOME__/n/bin/pnpm start
+ExecStart=__HOME__/n/bin/node --import tsx src/index.ts
 TimeoutStopSec=60
 Restart=always
 RestartSec=10
