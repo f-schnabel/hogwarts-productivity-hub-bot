@@ -12,7 +12,6 @@ import { getHousepointMessages, updateScoreboardMessages } from "@/discord/event
 import { createLogger } from "@/common/logging/logger.ts";
 import assert from "node:assert";
 import { client } from "@/discord/client.ts";
-import { MIN_USERS_FOR_SAFE_DELETION } from "@/common/constants.ts";
 import { updateMember } from "@/discord/utils/updateMember.ts";
 import { VCEmojiNeedsRemovalSync } from "@/discord/core/nicknameVC.ts";
 import { VCRoleNeedsRemovalSync } from "@/discord/core/roleVC.ts";
@@ -38,8 +37,7 @@ export async function execute(c: Client<true>): Promise<void> {
     await VoiceStateScanner.scanAndStartTracking();
     await resetNicknameStreaks(c);
     await resetVCEmojisAndRoles(c);
-    const { staleUserIds, totalDbUsers } = await logDbUserRetention();
-    await deleteStaleUsers(staleUserIds, totalDbUsers);
+    await logDbUserRetention();
     await refreshScoreboardMessages();
   } catch (error) {
     log.error("Initialization failed", {}, error);
@@ -87,57 +85,14 @@ async function warmRecentSubmissionMessages(client: Client<true>) {
   }
 }
 
-async function logDbUserRetention(): Promise<{ staleUserIds: string[]; totalDbUsers: number }> {
-  const oneMonthAgo = dayjs().subtract(1, "month").toDate();
+async function logDbUserRetention() {
+  const dbUsers = await db.select({ discordId: userTable.discordId }).from(userTable);
 
-  const dbUsers = await db.select({ discordId: userTable.discordId, updatedAt: userTable.updatedAt }).from(userTable);
-
-  // Use cache since resetNicknameStreaks already fetched all members
-  const guildMemberIds = new Set(getGuild().members.cache.keys());
-
-  const foundCount = dbUsers.filter((u) => guildMemberIds.has(u.discordId)).length;
-  const percentage = dbUsers.length > 0 ? ((foundCount / dbUsers.length) * 100).toFixed(1) : "0";
-  log.info("DB user retention", { found: foundCount, total: dbUsers.length, pct: `${percentage}%` });
-
-  // If less than 100 users found, alert and skip deletion (likely guild cache is broken)
-  if (foundCount < MIN_USERS_FOR_SAFE_DELETION) {
-    await sendAlert(
-      `Aborting stale user deletion: only ${foundCount}/${dbUsers.length} (${percentage}%) users found in guild cache.`,
-    );
-    return { staleUserIds: [], totalDbUsers: dbUsers.length };
-  }
-
-  // Return users not in server and not updated in over a month
-  const staleUserIds = dbUsers
-    .filter((u) => !guildMemberIds.has(u.discordId) && u.updatedAt < oneMonthAgo)
-    .map((u) => u.discordId);
-  return { staleUserIds, totalDbUsers: dbUsers.length };
-}
-
-async function deleteStaleUsers(staleUserIds: string[], totalDbUsers: number) {
-  if (staleUserIds.length === 0) return;
-
-  // Safety: don't delete if stale users are >50% of db (likely means guild cache is broken)
-  const staleRatio = staleUserIds.length / totalDbUsers;
-  if (staleRatio > 0.5) {
-    log.warn("Skipping stale user deletion - too many stale", {
-      stale: staleUserIds.length,
-      total: totalDbUsers,
-    });
-    await sendAlert(`Skipped stale user deletion: ${staleUserIds.length}/${totalDbUsers} users stale (>50%)`);
-    return;
-  }
-
-  // Cascades to voice_session, submission
-  try {
-    await db.delete(userTable).where(inArray(userTable.discordId, staleUserIds));
-  } catch (error) {
-    // Past house cup champions are still referenced. Cleanup must not keep the bot from starting.
-    log.error("Stale user deletion failed", { count: staleUserIds.length }, error);
-    await sendAlert(`Stale user deletion failed for ${staleUserIds.length} users, none were deleted.`);
-    return;
-  }
-  log.info("Deleted stale users", { count: staleUserIds.length });
+  // Use cache since all members were fetched on startup
+  const members = getGuild().members.cache;
+  const found = dbUsers.filter((u) => members.has(u.discordId)).length;
+  const percentage = dbUsers.length > 0 ? ((found / dbUsers.length) * 100).toFixed(1) : "0";
+  log.info("DB user retention", { found, total: dbUsers.length, pct: `${percentage}%` });
 }
 
 async function refreshScoreboardMessages() {
