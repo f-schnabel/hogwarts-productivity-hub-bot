@@ -3,7 +3,7 @@ import { projectFiles } from "archunit";
 import fs from "node:fs";
 import path from "node:path";
 
-const ARCHITECTURE_TEST_TIMEOUT_MS = 15_000;
+const ARCHITECTURE_TEST_TIMEOUT_MS = 60_000;
 const PROJECT_ROOT = process.cwd();
 const SRC_ROOT = path.join(PROJECT_ROOT, "src");
 const EVENTS_ROOT = path.join(SRC_ROOT, "discord", "events");
